@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Add your sitemap once a custom domain is connected:
+# Sitemap: https://YOUR-DOMAIN.com/sitemap.xml

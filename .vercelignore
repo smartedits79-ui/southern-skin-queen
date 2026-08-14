@@ -1,0 +1,4 @@
+# Local dev helper only — not needed on Vercel (the site is fully static)
+server.js
+README.md
+.claude
