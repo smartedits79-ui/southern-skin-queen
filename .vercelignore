@@ -2,3 +2,6 @@
 server.js
 README.md
 .claude
+
+# Spare brand assets kept in the repo but not shipped to the live site
+assets/img/_unused

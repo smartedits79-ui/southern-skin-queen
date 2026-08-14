@@ -79,12 +79,16 @@
     }
 
     var bar = $('#plBar'), pct = $('#plPct');
-    var imgs = $$('img');
+    // Only wait on images that actually block the first screen. Lazy images
+    // never load until scrolled, so counting them would pin us to MAX every time.
+    var imgs = $$('img').filter(function (i) {
+      return i.getAttribute('loading') !== 'lazy' && !!i.getAttribute('src');
+    });
     var total = imgs.length || 1;
     var loaded = 0, shown = 0;
     var started = Date.now();
-    var MIN = reduced ? 300 : 2200;
-    var MAX = 6500;
+    var MIN = reduced ? 300 : 2000;
+    var MAX = 4500;
     var finished = false;
 
     function tick() {
