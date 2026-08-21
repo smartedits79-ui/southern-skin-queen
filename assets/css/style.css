@@ -819,15 +819,23 @@ symbol .fill{fill:currentColor;stroke:none}
 }
 .infocard .link-gold{margin-top:.85rem}
 
-.hours{width:100%}
-.hours th,.hours td{padding:.36rem 0;text-align:left;font-weight:400;font-size:.9rem}
-.hours th{color:var(--txt-3);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase}
-.hours td{text-align:right;color:var(--txt)}
-.hours tr + tr th,.hours tr + tr td{border-top:1px solid rgba(201,169,106,.08)}
+.hours{width:100%;border-collapse:collapse}
+.hours th,.hours td{padding:.55rem 0;text-align:left;font-weight:400;font-size:.9rem;vertical-align:middle}
+.hours th{color:var(--txt-3);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.hours td{text-align:right;color:var(--txt);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hours tr + tr th,.hours tr + tr td{border-top:1px solid rgba(201,169,106,.14)}
 .hours__off td,.hours__off th{color:var(--txt-3)}
-.hours tr.is-today th{color:var(--gold)}
-.hours tr.is-today td{color:var(--gold);position:relative}
-.hours tr.is-today th::before{content:"●";font-size:.5em;margin-right:.5em;vertical-align:middle;color:var(--gold)}
+/* today's row gets a soft gold band so it reads at a glance */
+/* flat tint, not a gradient — a per-cell gradient restarts and shows a seam */
+.hours tr.is-today th,.hours tr.is-today td{
+  color:var(--gold);
+  background:rgba(201,169,106,.085);
+}
+.hours tr.is-today th{
+  box-shadow:inset 3px 0 0 var(--gold);
+  padding-left:.7rem;border-radius:3px 0 0 3px;
+}
+.hours tr.is-today td{padding-right:.6rem;border-radius:0 3px 3px 0}
 
 .openbadge{
   display:inline-flex !important;align-items:center;gap:.55rem;margin-bottom:1rem;
@@ -852,8 +860,8 @@ symbol .fill{fill:currentColor;stroke:none}
 
 .chip--closed .chip__dot{background:var(--txt-3);animation:none;box-shadow:none}
 
-.contactlist li{display:flex;justify-content:space-between;gap:1rem;padding:.5rem 0;flex-wrap:wrap;align-items:center}
-.contactlist li + li{border-top:1px solid rgba(201,169,106,.08)}
+.contactlist li{display:flex;justify-content:space-between;gap:1rem;padding:.55rem 0;flex-wrap:wrap;align-items:center}
+.contactlist li + li{border-top:1px solid rgba(201,169,106,.14)}
 .contactlist span{display:flex;align-items:center;gap:.55rem;font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;color:var(--txt-3)}
 .contactlist svg{width:14px;height:14px;color:var(--gold);flex:none}
 .contactlist a{color:var(--txt);transition:color .35s;word-break:break-word}
@@ -979,13 +987,21 @@ symbol .fill{fill:currentColor;stroke:none}
    ============================================================ */
 
 /* faint vertical hairline grid */
+/* Ambient hairline grid. Only ever drawn behind roomy, card-based sections —
+   over a table or a label/value list the lines read as broken table borders. */
 .deco-lines::before{
   content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
-  background-image:repeating-linear-gradient(90deg,rgba(201,169,106,.035) 0 1px,transparent 1px 25%);
+  background-image:repeating-linear-gradient(90deg,rgba(201,169,106,.03) 0 1px,transparent 1px 25%);
   -webkit-mask-image:linear-gradient(180deg,transparent,#000 16%,#000 84%,transparent);
   mask-image:linear-gradient(180deg,transparent,#000 16%,#000 84%,transparent);
 }
-.section--light.deco-lines::before{background-image:repeating-linear-gradient(90deg,rgba(142,108,46,.05) 0 1px,transparent 1px 25%)}
+.section--light.deco-lines::before{background-image:repeating-linear-gradient(90deg,rgba(142,108,46,.045) 0 1px,transparent 1px 25%)}
+
+/* On a phone the content column spans the full width, so the lines always
+   land on top of text — drop them and keep the glows/watermark instead. */
+@media (max-width:900px){
+  .deco-lines::before{display:none}
+}
 
 /* oversized ghost crown watermark */
 .deco-crown::after{
