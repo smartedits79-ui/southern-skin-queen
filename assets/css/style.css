@@ -1194,12 +1194,12 @@ html.has-js img[loading="lazy"].is-loaded{opacity:1}
 
   /* ---- touch motion ----
      Pointer effects (magnetic, tilt, spotlight) can't fire on touch, so the
-     scroll itself carries the motion instead. All transform-only. */
-  .card__media img,.tile__img img{
-    transform:scale(1.12);
-    will-change:transform;
-  }
-  .hero__copy,.hero__media{will-change:transform,opacity}
+     scroll itself carries the motion instead. All transform-only.
+     Deliberately no `will-change` here: a dozen permanently-composited
+     layers costs GPU memory on a phone and makes text render with grayscale
+     antialiasing, which reads as dull and flickery. translate3d already
+     promotes the layer for the duration of the transform. */
+  .card__media img,.tile__img img{transform:scale(1.07)}
 
   /* shorter travel reads snappier on a small screen */
   [data-anim="rise"]{transform:translateY(30px) scale(.99)}

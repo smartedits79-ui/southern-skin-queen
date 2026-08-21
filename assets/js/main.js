@@ -350,15 +350,15 @@
       var vh = window.innerHeight;
       var y = window.pageYOffset;
 
-      // hero lifts and fades as it leaves — gives the scroll some depth
+      // Hero drifts a little as it leaves. Translate only — fading it out
+      // dulled the type and left the layer stuck part-faded once the guard
+      // below stopped updating it.
       if (heroCopy && y < vh * 1.3) {
-        var p = Math.min(1, y / (vh * 0.9));
-        var ease = p * p;
-        heroCopy.style.transform = 'translate3d(0,' + (ease * 46).toFixed(1) + 'px,0)';
-        heroCopy.style.opacity = (1 - ease * 0.62).toFixed(3);
+        var ease = Math.min(1, y / (vh * 0.9));
+        ease *= ease;
+        heroCopy.style.transform = 'translate3d(0,' + (ease * 22).toFixed(1) + 'px,0)';
         if (heroMedia) {
-          heroMedia.style.transform = 'translate3d(0,' + (ease * 22).toFixed(1) + 'px,0) scale(' + (1 - ease * 0.05).toFixed(4) + ')';
-          heroMedia.style.opacity = (1 - ease * 0.45).toFixed(3);
+          heroMedia.style.transform = 'translate3d(0,' + (ease * 10).toFixed(1) + 'px,0)';
         }
       }
 
