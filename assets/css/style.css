@@ -63,6 +63,8 @@ table{border-collapse:collapse}
 
 html{scroll-behavior:smooth}
 html.is-locked,body.is-locked{overflow:hidden}
+/* stop the rubber-band overscroll fighting the fixed action bar on iOS */
+body{overscroll-behavior-y:none}
 
 body{
   font-family:var(--ff-sans);font-weight:300;
@@ -789,6 +791,11 @@ symbol .fill{fill:currentColor;stroke:none}
 .rail__bar{height:1px;background:rgba(201,169,106,.16);margin-top:clamp(20px,2.4vw,32px);overflow:hidden}
 .rail__bar i{display:block;height:100%;width:22%;background:var(--grad-gold);transition:transform .12s linear}
 .rail__hint{margin-top:.9rem;font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--txt-3);text-align:center;line-height:1.7}
+.rail__hint--narrow{display:none}
+@media (max-width:600px){
+  .rail__hint--wide{display:none}
+  .rail__hint--narrow{display:inline}
+}
 
 /* ============================================================
    VISIT
@@ -801,8 +808,15 @@ symbol .fill{fill:currentColor;stroke:none}
 .infocard > div{min-width:0;flex:1}
 .infocard h3{font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:var(--txt-3);font-weight:400;margin-bottom:.6rem}
 .infocard address,.infocard p{color:var(--txt);font-size:1rem;line-height:1.6}
-.infocard__note{font-size:.8rem !important;color:var(--txt-3) !important;margin-top:.55rem;display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.infocard__note{font-size:.8rem !important;color:var(--txt-3) !important;margin-top:.55rem;display:flex;align-items:center;gap:.15rem .45rem;flex-wrap:wrap}
+.infocard__inside{display:inline-flex;align-items:center;gap:.45rem}
 .infocard__viv{height:13px;width:auto;display:inline-block}
+.infocard__sub{white-space:nowrap}
+.infocard__sub::before{content:"— "}
+@media (max-width:480px){
+  .infocard__sub{flex:1 0 100%}
+  .infocard__sub::before{content:""}
+}
 .infocard .link-gold{margin-top:.85rem}
 
 .hours{width:100%}
@@ -817,12 +831,21 @@ symbol .fill{fill:currentColor;stroke:none}
 
 .openbadge{
   display:inline-flex !important;align-items:center;gap:.55rem;margin-bottom:1rem;
-  padding:.42rem .95rem;border-radius:99px;
+  padding:.45rem 1rem;border-radius:99px;
   border:1px solid rgba(201,169,106,.3);background:rgba(201,169,106,.07);
   font-size:.68rem !important;letter-spacing:.14em;text-transform:uppercase;
-  color:var(--txt-2) !important;
+  color:var(--txt-2) !important;line-height:1.5;
 }
 .openbadge i{width:7px;height:7px;border-radius:50%;background:var(--txt-3);flex:none}
+@media (max-width:560px){
+  /* a pill that wraps looks broken — go full width and centre it */
+  .openbadge{
+    display:flex !important;width:100%;justify-content:center;text-align:center;
+    border-radius:8px;padding:.65rem .9rem;flex-wrap:wrap;gap:.35rem .5rem;
+    font-size:.64rem !important;letter-spacing:.12em;
+  }
+  .openbadge em{flex:1 0 100%;font-size:.92em}
+}
 .openbadge.is-open{border-color:rgba(126,217,166,.4);background:rgba(126,217,166,.08);color:#CBEBD9 !important}
 .openbadge.is-open i{background:#7ED9A6;box-shadow:0 0 0 0 rgba(126,217,166,.55);animation:pulse 2.4s ease-out infinite}
 .openbadge em{font-style:normal;opacity:.6;letter-spacing:.1em}
@@ -1081,8 +1104,16 @@ html.has-js img[loading="lazy"].is-loaded{opacity:1}
 @media (max-width:760px){
   .cards,.bookgrid,.cmpgrid{grid-template-columns:1fr}
   .cmpcard{max-width:420px;margin-inline:auto;width:100%}
-  .studio__head{flex-direction:column;align-items:flex-start;gap:1.2rem}
-  .studio__ctrls{align-self:flex-end}
+  /* shorter card art so six stacked cards don't become a marathon scroll */
+  .card__media{aspect-ratio:16/10}
+  .card__media img{object-position:50% 32%}
+  .card__body{padding:1.35rem 1.3rem 1.5rem}
+  .section{padding-block:clamp(64px,13vw,96px)}
+  .section__head{margin-bottom:2rem}
+  /* pull the arrows up level with the heading instead of stranding them below */
+  .studio__head{flex-direction:row;align-items:flex-end;gap:1rem;margin-bottom:1.6rem}
+  .studio__head > div{flex:1;min-width:0}
+  .studio__ctrls{align-self:flex-end;flex:none}
   .foot__grid{grid-template-columns:1fr;gap:1.8rem}
   .foot__bar{justify-content:center;text-align:center}
   .about__media{padding-left:0;padding-bottom:56px}
@@ -1109,6 +1140,57 @@ html.has-js img[loading="lazy"].is-loaded{opacity:1}
   .hero__cta{gap:.6rem}
   .hero__cta .btn{flex:1 1 100%}
   .nav__end .iconbtn{display:none}
+}
+
+/* ============================================================
+   TOUCH DEVICES — comfortable hit areas + real tap feedback
+   ============================================================ */
+@media (pointer:coarse){
+  /* every interactive row clears the 44px minimum */
+  .card__link,
+  .link-gold,
+  .bookcard__go,
+  .services__note a,
+  .contactlist a,
+  .foot__col a,
+  .menu__foot a,
+  .two__facts a{
+    min-height:46px;
+    display:inline-flex;
+    align-items:center;
+  }
+  .card__link{width:100%;margin-top:.85rem}
+  .contactlist li{padding:.15rem 0}
+  .contactlist a{width:100%}
+  .foot__col a{margin-bottom:.1rem}
+  .foot__col p{margin-bottom:.6rem}
+
+  .btn{--bh:52px}
+  .btn--sm{--bh:46px}
+  .burger{width:46px;height:46px}
+  .burger span{left:12px}
+  .iconbtn{width:44px;height:44px}
+  .nav__brand{display:flex;align-items:center;min-height:44px}
+  .gnav{width:50px;height:50px}
+
+  /* press states — hover never fires on touch, so give real feedback */
+  .btn:active{transform:scale(.97)}
+  .card:active,.two__card:active,.bookcard:active,.tile:active,.cmpcard:active{
+    transform:scale(.988);
+    transition:transform .12s ease;
+  }
+  .card__link:active,.link-gold:active,.contactlist a:active,.foot__col a:active{
+    color:var(--gold-lt);
+  }
+  .actionbar a:active{background:rgba(201,169,106,.16)}
+  .actionbar__cta:active{filter:brightness(1.12)}
+
+  /* kill sticky hover states left behind after a tap */
+  .card:hover,.two__card:hover,.bookcard:hover,.tile:hover,.cmpcard:hover{transform:none}
+  .card:hover::before,.two__card:hover::before,.bookcard:hover::before,.tile:hover::before{opacity:0}
+
+  /* remove the blue tap flash */
+  a,button,[role="button"]{-webkit-tap-highlight-color:rgba(201,169,106,.14)}
 }
 
 /* ---------- Motion preferences ---------- */
