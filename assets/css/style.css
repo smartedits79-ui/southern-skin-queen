@@ -1191,6 +1191,36 @@ html.has-js img[loading="lazy"].is-loaded{opacity:1}
 
   /* remove the blue tap flash */
   a,button,[role="button"]{-webkit-tap-highlight-color:rgba(201,169,106,.14)}
+
+  /* ---- touch motion ----
+     Pointer effects (magnetic, tilt, spotlight) can't fire on touch, so the
+     scroll itself carries the motion instead. All transform-only. */
+  .card__media img,.tile__img img{
+    transform:scale(1.12);
+    will-change:transform;
+  }
+  .hero__copy,.hero__media{will-change:transform,opacity}
+
+  /* shorter travel reads snappier on a small screen */
+  [data-anim="rise"]{transform:translateY(30px) scale(.99)}
+  [data-anim="fade"]{transform:translateY(18px)}
+  [data-anim="stagger"] > *{transform:translateY(14px)}
+
+  /* the marquee is the main ambient motion on mobile — slow it slightly */
+  .marquee__track{animation-duration:46s}
+
+  /* gold sweep across a card as it settles into view */
+  .card.is-in .card__media::before,
+  .bookcard.is-in .bookcard__sheen{animation:tapSweep 1.1s var(--ease-out) .15s both}
+  @keyframes tapSweep{
+    from{transform:translateX(-120%) skewX(-14deg)}
+    to{transform:translateX(240%) skewX(-14deg)}
+  }
+  .card__media::before{
+    content:"";position:absolute;top:0;left:0;width:45%;height:100%;z-index:2;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.13),transparent);
+    transform:translateX(-120%) skewX(-14deg);pointer-events:none;
+  }
 }
 
 /* ---------- Motion preferences ---------- */

@@ -331,28 +331,62 @@
   }());
 
   /* ---------------------------------------------------------
-     7. Scroll parallax on tagged images
+     7. Scroll choreography — one rAF loop drives every
+        scroll-linked effect so touch scrolling stays smooth.
+        Transform-only; no layout reads inside the write phase.
      --------------------------------------------------------- */
-  (function parallax() {
-    var nodes = $$('[data-parallax]');
-    if (!nodes.length || reduced) return;
+  (function scrollFx() {
+    if (reduced) return;
+
+    var tagged = $$('[data-parallax]');
+    // inner-image drift, touch only (on desktop it would fight the hover zoom)
+    var media = fine ? [] : $$('.card__media img, .tile__img img');
+    var heroCopy = $('.hero__copy');
+    var heroMedia = $('.hero__media');
     var queued = false;
 
-    function sweep() {
+    function frame() {
       queued = false;
       var vh = window.innerHeight;
-      nodes.forEach(function (el) {
-        var r = el.getBoundingClientRect();
-        if (r.bottom < -100 || r.top > vh + 100) return;
-        var amt = parseFloat(el.dataset.parallax) || 0.06;
-        var mid = r.top + r.height / 2 - vh / 2;
-        el.style.transform = 'translate3d(0,' + (-mid * amt).toFixed(1) + 'px,0)';
-      });
+      var y = window.pageYOffset;
+
+      // hero lifts and fades as it leaves — gives the scroll some depth
+      if (heroCopy && y < vh * 1.3) {
+        var p = Math.min(1, y / (vh * 0.9));
+        var ease = p * p;
+        heroCopy.style.transform = 'translate3d(0,' + (ease * 46).toFixed(1) + 'px,0)';
+        heroCopy.style.opacity = (1 - ease * 0.62).toFixed(3);
+        if (heroMedia) {
+          heroMedia.style.transform = 'translate3d(0,' + (ease * 22).toFixed(1) + 'px,0) scale(' + (1 - ease * 0.05).toFixed(4) + ')';
+          heroMedia.style.opacity = (1 - ease * 0.45).toFixed(3);
+        }
+      }
+
+      var i, el, r, mid;
+
+      for (i = 0; i < tagged.length; i++) {
+        el = tagged[i];
+        r = el.getBoundingClientRect();
+        if (r.bottom < -120 || r.top > vh + 120) continue;
+        mid = r.top + r.height / 2 - vh / 2;
+        // the scale keeps the drift from exposing an edge inside its frame
+        el.style.transform = 'translate3d(0,' + (-mid * (parseFloat(el.dataset.parallax) || 0.06)).toFixed(1) + 'px,0) scale(1.12)';
+      }
+
+      for (i = 0; i < media.length; i++) {
+        el = media[i];
+        r = el.getBoundingClientRect();
+        if (r.bottom < -80 || r.top > vh + 80) continue;
+        mid = (r.top + r.height / 2 - vh / 2) / vh;
+        el.style.transform = 'translate3d(0,' + (mid * -16).toFixed(1) + 'px,0) scale(1.12)';
+      }
     }
-    function request() { if (!queued) { queued = true; requestAnimationFrame(sweep); } }
+
+    function request() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
     window.addEventListener('scroll', request, { passive: true });
     window.addEventListener('resize', request);
-    sweep();
+    window.addEventListener('load', request);
+    frame();
   }());
 
   /* ---------------------------------------------------------
